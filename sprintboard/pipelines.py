@@ -1,7 +1,19 @@
+from cache import (
+    get_cache,
+    set_cache
+)
 from db import sprints_collection
 
 
 def sprint_velocity_report():
+
+    cache_key = "sprint_velocity_report"
+
+    cached_data = get_cache(cache_key)
+
+    if cached_data:
+
+        return cached_data
 
     pipeline = [
 
@@ -449,7 +461,7 @@ from datetime import datetime, timedelta
 
 
 def sprint_analytics_facet():
-
+    cache_key = "sprint_analytics_facet"
     three_days_ago = datetime.utcnow() - timedelta(days=3)
 
     pipeline = [
@@ -660,5 +672,7 @@ def sprint_analytics_facet():
     ]
 
     result = list(tasks_collection.aggregate(pipeline))
+
+    set_cache(cache_key, result)
 
     return result

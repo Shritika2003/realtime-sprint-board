@@ -32,6 +32,7 @@ ALLOWED_HOSTS = ["*"]
 # Application definition
 
 INSTALLED_APPS = [
+    'django_celery_beat',
     'daphne',
 
     'django.contrib.admin',
@@ -135,3 +136,20 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+CELERY_BROKER_URL = 'redis://127.0.0.1:6379/0'
+
+CELERY_ACCEPT_CONTENT = ['json']
+
+CELERY_TASK_SERIALIZER = 'json'
+from celery.schedules import crontab
+
+
+CELERY_BEAT_SCHEDULE = {
+
+    'check-stale-tasks-every-minute': {
+
+        'task': 'sprintboard.tasks.check_stale_tasks',
+
+        'schedule': crontab(minute='*/1'),
+    },
+}

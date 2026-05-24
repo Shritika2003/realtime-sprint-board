@@ -1,0 +1,59 @@
+version: '3.9'
+
+services:
+
+  django:
+    build: .
+    container_name: django_app
+
+    command: python manage.py runserver 0.0.0.0:8000
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - .:/app
+
+    depends_on:
+      - redis
+      - mongo
+
+  redis:
+    image: redis
+
+    container_name: redis
+
+    ports:
+      - "6379:6379"
+
+  mongo:
+    image: mongo
+
+    container_name: mongo
+
+    ports:
+      - "27017:27017"
+
+  celery_worker:
+    build: .
+
+    command: celery -A config worker --pool=solo -l info
+
+    depends_on:
+      - redis
+      - django
+
+    volumes:
+      - .:/app
+
+  celery_beat:
+    build: .
+
+    command: celery -A config beat -l info
+
+    depends_on:
+      - redis
+      - django
+
+    volumes:
+      - .:/app
